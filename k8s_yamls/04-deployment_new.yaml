@@ -7,7 +7,7 @@ metadata:
   namespace: work
   labels:
     app: &app nginx
-    version: &version nginx:1.27.4
+    version: &version 1.27.4
 spec:
   replicas: 4
   revisionHistoryLimit: 5
