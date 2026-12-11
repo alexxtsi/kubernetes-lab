@@ -4,6 +4,7 @@
 | Topic | Files |
 | --- | --- |
 | Namespace and Pods | [Namespace and Pods](pod.md) and the three Pod manifests linked there |
+| Probes | [Liveness, readiness, and startup probes](probes.md) |
 | ReplicaSets | [ReplicaSet manifest](k8s_practies/replicaset.yaml) |
 | Deployments | [Initial Deployment](k8s_practies/03-deployment.yaml) and [Deployment revision exercise](k8s_practies/04-deployment_new.yaml) |
 
