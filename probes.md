@@ -2,6 +2,20 @@
 
 The kubelet runs probes against individual containers. Each probe answers a different question about the container.
 
+Probe results affect the Pod's status and the container's lifecycle. A failed readiness probe marks the Pod unready, while repeated liveness or startup probe failures cause the container to restart according to its restart policy. [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
+
+## Reading Pod status
+
+Kubernetes reports both a Pod phase and individual container states. The phase is a high-level summary, while container states give more detail about what each container is doing.
+
+- **Pending** means the Pod was accepted, but at least one container is not yet set up to run. It can include waiting for scheduling or image downloads.
+- **Running** means the Pod is bound to a node and its containers have been created. A container may still be starting or restarting.
+- **Succeeded** means all containers finished successfully and will not restart. **Failed** means all containers stopped and at least one failed without automatic restart.
+- **CrashLoopBackOff** may appear in `kubectl` output when a container repeatedly fails and Kubernetes delays another restart. It is a displayed status, not a Pod phase.
+- **READY** in `kubectl get pods` shows how many containers are ready out of the total. A running Pod can be `0/1` when its readiness probe fails.
+
+Use `kubectl get pod` for a quick summary and `kubectl describe pod` to inspect conditions, container states, and recent events. [Pod phases and conditions](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase)
+
 | Probe | Question | What happens when it reaches its failure threshold |
 | --- | --- | --- |
 | `readinessProbe` | Can the container serve traffic now? | The Pod becomes unready. Services normally stop routing traffic to it until it becomes ready again. |
