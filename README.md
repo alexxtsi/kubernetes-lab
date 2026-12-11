@@ -8,6 +8,7 @@
 | ReplicaSets | [ReplicaSet manifest](k8s_yamls/replicaset.yaml) |
 | Deployments | [Initial Deployment](k8s_yamls/03-deployment.yaml) and [Deployment revision exercise](k8s_yamls/04-deployment_new.yaml) |
 | StatefulSets | [StatefulSet guide](statefulset.md), [ordered manifest](k8s_yamls/06-statefulset.yaml), and [parallel manifest](k8s_yamls/07-statefulset-parallel.yaml) |
+| DaemonSets | [DaemonSet guide](daemonset.md) and [manifest](k8s_yamls/08-deamonset.yaml) |
 
 Use a practice cluster with `kubectl` configured. Run the commands in [the Pod lab](pod.md) from the repository root. Apply individual manifests because several examples reuse the same object name.
 

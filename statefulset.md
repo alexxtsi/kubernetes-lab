@@ -32,9 +32,9 @@ curl test-st
 Hostname: test-st-2
 IP: 127.0.0.1
 IP: ::1
-IP: 10.42.1.17
-IP: fe80::40b:c8ff:fe91:eb67
-RemoteAddr: 10.42.2.21:50838
+IP: <pod-ip>
+IP: <link-local-ipv6>
+RemoteAddr: <client-pod-ip>:<port>
 GET / HTTP/1.1
 Host: test-st
 User-Agent: curl/8.14.1
@@ -48,9 +48,9 @@ curl test-st-2.test-st-headless
 Hostname: test-st-2
 IP: 127.0.0.1
 IP: ::1
-IP: 10.42.1.17
-IP: fe80::40b:c8ff:fe91:eb67
-RemoteAddr: 10.42.2.22:36544
+IP: <pod-ip>
+IP: <link-local-ipv6>
+RemoteAddr: <client-pod-ip>:<port>
 GET / HTTP/1.1
 Host: test-st-2.test-st-headless
 User-Agent: curl/8.14.1

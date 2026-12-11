@@ -39,7 +39,7 @@ metadata:
     app.kubernetes.io/version: &version v0.0.1
 spec:
   replicas: 3 # default 3
-  serviceName: "test-st-headless"
+  serviceName: "test-st-headless" # the headless service name
   selector:
     matchLabels:
       app.kubernetes.io/name: *name
