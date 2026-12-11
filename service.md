@@ -10,11 +10,13 @@ flowchart LR
 
 ## Service Types
 
-The [lab manifest](k8s_yamls/05-service.yaml) uses `ClusterIP` for access from inside the cluster.
+The [lab manifest](k8s_yamls/05-service.yaml) uses `ClusterIP` for access from inside the cluster. Kubernetes also supports `NodePort` and `LoadBalancer` Services. [Service types](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)
 
 ## Selectors and Endpoints
 
 A Pod in `work` must match both selector entries: `app.kubernetes.io/name: nginx` and `app.kubernetes.io/instance: my-nginx`. Pods can carry extra labels. The version label describes the image version and stays out of the selector so the Service can reach ready Pods from both revisions during a rollout.
+
+Kubernetes tracks the selected backend addresses in EndpointSlices. The lab command lists those slices for `my-nginx`. [EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/)
 
 ### Recommended Labels
 

@@ -2,6 +2,8 @@
 
 A ReplicaSet maintains a desired Pod count. A Deployment manages ReplicaSets and adds rolling updates, revision history, and rollback. The diagram shows `first-deployment` after a rollout completes.
 
+The Deployment controller creates and updates ReplicaSets from the Pod template. [ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
+
 ```mermaid
 flowchart TB
     D["Deployment: first-deployment"] --> O["Old ReplicaSet: 0 replicas"]
@@ -51,5 +53,7 @@ kubectl -n work rollout status deployment/first-deployment
 ```
 
 To replace the Pods using the current image, run `kubectl -n work rollout restart deployment/first-deployment`.
+
+Deployments manage stateless workloads. For workloads that need stable Pod identities and ordered rollout behavior, see the [StatefulSet guide](statefulset.md) and [Kubernetes StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/).
 
 The [revision manifest](k8s_yamls/04-deployment_new.yaml) uses `nginx:1.27.4` as a label value, which contains an invalid colon, and attempts to change the immutable selector. The image update above keeps the selector intact. [Deployment selector rules](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#label-selector-updates)
