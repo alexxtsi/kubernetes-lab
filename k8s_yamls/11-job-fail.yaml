@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: myjob-fail
+  labels:
+    app.kubernetes.io/name:  myjob-fail
+    app.kubernetes.io/version: v0.0.1
+spec:
+  backoffLimit: 6 # default
+  ttlSecondsAfterFinished: 20
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task-fail
+          image: busybox:1.37
+          command: ["sh", "-c", "echo working; sleep 10; echo done && exit 1"]
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "250m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
