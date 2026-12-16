@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deploy
+  labels:
+    app.kubernetes.io/name: &name test-deploy
+    app.kubernetes.io/instance: &instance test-deploy
+    app.kubernetes.io/version: &version v0.0.1
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: *name
+      app.kubernetes.io/instance: *instance
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: *name
+        app.kubernetes.io/instance: *instance
+        app.kubernetes.io/version: *version
+    spec:
+      affinity:
+        # Schedule the pod only onto nodes that match at least one node selector term.
+        nodeAffinity:
+          # This requirement is enforced during scheduling and ignored during execution.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            # A node must satisfy at least one term (the terms are ORed together).
+            nodeSelectorTerms:
+              - matchExpressions:
+                # Match nodes labeled with topology.kubernetes.io/zone=Africa.
+                - key: topology.kubernetes.io/zone
+                  operator: In
+                  values:
+                    - Africa
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                      - test-deploy
+                  - key: app.kubernetes.io/instance
+                    operator: In
+                    values:
+                      - test-deploy
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: whoami
+          image: traefik/whoami
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "250m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          livenessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10

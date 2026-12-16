@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deploy
+  labels:
+    app.kubernetes.io/name: &name test-deploy
+    app.kubernetes.io/instance: &instance test-deploy
+    app.kubernetes.io/version: &version v0.0.1
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: *name
+      app.kubernetes.io/instance: *instance
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: *name
+        app.kubernetes.io/instance: *instance
+        app.kubernetes.io/version: *version
+    spec:
+      # Affinity rules control where Kubernetes places this pod.
+      affinity:
+        # podAntiAffinity keeps matching pods away from each other.
+        podAntiAffinity:
+          # This required rule must be met before Kubernetes schedules the pod.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            # Find pods that have these labels.
+            - labelSelector:
+                matchExpressions:
+                  # Match pods where the app name is test-deploy.
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                      - test-deploy
+                  # Match pods where the app instance is test-deploy.
+                  - key: app.kubernetes.io/instance
+                    operator: In
+                    values:
+                      - test-deploy
+              # The label selector identify matchingpods; the dopology key deciedes where they must not run togeter        
+              # Do not place this pod on a node that already has a matching pod.
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: whoami
+          image: traefik/whoami
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "250m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          livenessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10
