@@ -26,7 +26,7 @@ A probe can open a TCP connection (`tcpSocket`), make an HTTP request (`httpGet`
 
 ## How the Nginx lab uses probes
 
-The [Nginx Pod manifest](k8s_yamls/01-finalPod.yaml) uses a TCP check on port 80 for both readiness and liveness. A successful probe means Nginx's port accepted a connection. An HTTP probe can also check the response from a specific path.
+The [Nginx Pod manifest](pod-with-probes.yaml) uses a TCP check on port 80 for both readiness and liveness. A successful probe means Nginx's port accepted a connection. An HTTP probe can also check the response from a specific path.
 
 | Setting | Value in the lab | Meaning |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ The lab uses a fixed initial delay. For an application that takes longer or vari
 
 ## Inspect the probes
 
-Follow the [Pod lab](pod.md#2-inspect-the-health-checks) to apply the manifest. Then check the `READY` and `RESTARTS` columns and look for probe failures in the Pod events.
+Follow the [Pod lab](README.md#2-inspect-the-health-checks) to apply the manifest. Then check the `READY` and `RESTARTS` columns and look for probe failures in the Pod events.
 
 ```bash
 kubectl -n work get pod first-pod

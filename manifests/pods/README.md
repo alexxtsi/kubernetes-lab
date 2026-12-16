@@ -16,12 +16,12 @@ Use a practice cluster. All three files define `work/first-pod`. Delete the curr
 
 ### 1. Run Nginx
 
-Apply [the base Pod](k8s_yamls/00-pod.yaml). Create `work` if it does not already exist.
+Apply [the base Pod](pod.yaml). Create `work` if it does not already exist.
 
 ```bash
 kubectl config current-context
 kubectl create namespace work
-kubectl apply -f k8s_yamls/00-pod.yaml
+kubectl apply -f manifests/pods/pod.yaml
 kubectl -n work wait --for=condition=Ready pod/first-pod --timeout=120s
 kubectl -n work port-forward pod/first-pod 8080:80
 ```
@@ -30,22 +30,22 @@ Open `http://localhost:8080` to see the Nginx welcome page. Stop port forwarding
 
 ### 2. Inspect the health checks
 
-Apply [the Pod with probes](k8s_yamls/01-finalPod.yaml), which also pins the Nginx image to `1.27.5`. Watch the `READY` column change to `1/1`, then stop the watch with Ctrl+C. Use `describe` to inspect the configured checks and any events.
+Apply [the Pod with probes](pod-with-probes.yaml), which also pins the Nginx image to `1.27.5`. Watch the `READY` column change to `1/1`, then stop the watch with Ctrl+C. Use `describe` to inspect the configured checks and any events.
 
 ```bash
 kubectl -n work delete pod first-pod
-kubectl apply -f k8s_yamls/01-finalPod.yaml
+kubectl apply -f manifests/pods/pod-with-probes.yaml
 kubectl -n work get pod first-pod --watch
 kubectl -n work describe pod first-pod
 ```
 
 ### 3. Observe initialization
 
-Apply [the Pod with an init container](k8s_yamls/02-initContainer.yaml). Watch for an `Init:` status before the main container starts. Once the Pod is ready, stop the watch and read the init container’s logs.
+Apply [the Pod with an init container](init-container.yaml). Watch for an `Init:` status before the main container starts. Once the Pod is ready, stop the watch and read the init container’s logs.
 
 ```bash
 kubectl -n work delete pod first-pod
-kubectl apply -f k8s_yamls/02-initContainer.yaml
+kubectl apply -f manifests/pods/init-container.yaml
 kubectl -n work get pod first-pod --watch
 kubectl -n work logs first-pod -c init-myservice
 ```

@@ -10,7 +10,7 @@ kubectl create namespace work --dry-run=client -o yaml | kubectl apply -f -
 
 ## Basic Job
 
-`k8s_yamls/11-job.yaml`
+`manifests/jobs/job.yaml`
 
 ```yaml
 apiVersion: batch/v1
@@ -33,7 +33,7 @@ spec:
 - Finished Pods are kept, so you can read their logs.
 
 ```bash
-kubectl -n work apply -f k8s_yamls/10-job.yaml
+kubectl -n work apply -f manifests/jobs/job.yaml
 kubectl -n work get jobs
 kubectl -n work get pods
 kubectl -n work logs job/myjob
@@ -56,7 +56,7 @@ A Job's Pod template can't be changed. To change it, delete the Job and apply ag
 
 The delay between retries grows (10s, 20s, 40s and so on), so reaching the limit takes several minutes.
 
-`k8s_yamls/12-job-fail.yaml`
+`manifests/jobs/job-fail.yaml`
 
 ```yaml
 apiVersion: batch/v1
@@ -75,7 +75,7 @@ spec:
 ```
 
 ```bash
-kubectl -n work apply -f k8s_yamls/11-job-fail.yaml
+kubectl -n work apply -f manifests/jobs/job-fail.yaml
 watch kubectl -n work get pods
 kubectl -n work describe job myjob-fail
 ```
@@ -84,7 +84,7 @@ kubectl -n work describe job myjob-fail
 
 `ttlSecondsAfterFinished` deletes the Job **and its Pods** that many seconds after it becomes `Complete` or `Failed`. Without it, a Job you create yourself stays until you delete it. [TTL after finished](https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/)
 
-`k8s_yamls/11-job-fail.yaml`
+`manifests/jobs/job-fail.yaml`
 
 ```yaml
 apiVersion: batch/v1
@@ -103,7 +103,7 @@ spec:
 ```
 
 ```bash
-kubectl -n work apply -f k8s_yamls/11-job-fail.yaml
+kubectl -n work apply -f manifests/jobs/job-fail.yaml
 watch kubectl -n work get jobs,pods
 ```
 
@@ -117,7 +117,7 @@ watch kubectl -n work get jobs,pods
 
 ## CronJob
 
-`k8s_yamls/12-cronjob.yaml`
+`manifests/jobs/cronjob.yaml`
 
 ```yaml
 apiVersion: batch/v1
@@ -161,7 +161,7 @@ minute  hour  day-of-month  month  day-of-week
 > `TIMEZONE <none>` means `timeZone` isn't set. The schedule then follows the local zone of `kube-controller-manager`, which is usually **UTC**. In December, 09:00 UTC is 11:00 in Israel.
 
 ```bash
-kubectl -n work apply -f k8s_yamls/12-cronjob.yaml
+kubectl -n work apply -f manifests/jobs/cronjob.yaml
 kubectl -n work get cronjobs
 watch kubectl -n work get jobs
 

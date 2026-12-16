@@ -2,7 +2,7 @@
 
 A DaemonSet runs one Pod on each eligible node. It adds a Pod when a matching node joins and cleans up the Pod when the node leaves. Common uses include collecting logs and metrics, running storage agents, and setting up cluster networking. For nodes with different hardware, separate DaemonSets can use different settings and resource requests. [Kubernetes DaemonSets](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/)
 
-In this lab, `test-ds` runs `whoami` with CPU and memory requests and limits. Its label selector matches the Pod template, and its readiness and liveness probes check TCP port 80. To restrict placement to particular nodes, use a node selector or required node affinity. Preferred node affinity expresses a preference. [Lab manifest](k8s_yamls/08-deamonset.yaml) · [Probe guide](probes.md)
+In this lab, `test-ds` runs `whoami` with CPU and memory requests and limits. Its label selector matches the Pod template, and its readiness and liveness probes check TCP port 80. To restrict placement to particular nodes, use a node selector or required node affinity. Preferred node affinity expresses a preference. [Lab manifest](daemonset.yaml) · [Probe guide](../pods/probes.md)
 
 ## Namespace
 
@@ -76,7 +76,7 @@ From the repository root, inspect node taints, deploy the DaemonSet, and compare
 
 ```bash
 kubectl get nodes -o custom-columns=NAME:.metadata.name,TAINTS:.spec.taints
-kubectl -n work apply -f k8s_yamls/08-deamonset.yaml
+kubectl -n work apply -f manifests/daemonsets/daemonset.yaml
 kubectl -n work rollout status daemonset/test-ds
 kubectl -n work get daemonset test-ds
 kubectl -n work get pods -l app.kubernetes.io/instance=test-ds -o wide
@@ -84,7 +84,7 @@ kubectl -n work get pods -l app.kubernetes.io/instance=test-ds -o wide
 
 `DESIRED` counts nodes that should run the Pod. `READY` counts those with a ready Pod. To practice with a custom taint, see [[#Add a taint]].
 
-Delete the DaemonSet and its Pods with `kubectl -n work delete -f k8s_yamls/08-deamonset.yaml`.
+Delete the DaemonSet and its Pods with `kubectl -n work delete -f manifests/daemonsets/daemonset.yaml`.
 
 ## Node selector
 
@@ -114,14 +114,14 @@ spec:
 Apply it and check where the Pods run.
 
 ```bash
-kubectl -n work apply -f k8s_yamls/09-deamonset-ns.yaml
+kubectl -n work apply -f manifests/daemonsets/daemonset-node-selector.yaml
 kubectl -n work rollout status daemonset/test-ds-ns
 kubectl -n work get pods -l app.kubernetes.io/instance=test-ds-ns -o wide
 ```
 
 The selector picks the labeled nodes, but it doesn't override taints. The control-plane node still needs the toleration.
 
-### Expected outcome of `09-deamonset-ns.yaml`
+### Expected outcome of `daemonset-node-selector.yaml`
 
 This assumes the labels above are set and the practice taint `dedicated=monitoring` has been removed.
 

@@ -10,7 +10,7 @@ flowchart LR
 
 ## Service Types
 
-The [lab manifest](k8s_yamls/05-service.yaml) uses `ClusterIP` for access from inside the cluster. Kubernetes also supports `NodePort` and `LoadBalancer` Services. [Service types](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)
+The [lab manifest](service.yaml) uses `ClusterIP` for access from inside the cluster. Kubernetes also supports `NodePort` and `LoadBalancer` Services. [Service types](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)
 
 ## Selectors and Endpoints
 
@@ -40,7 +40,7 @@ Clients connect to the Service on `port: 80`. The Service forwards TCP traffic t
 From the repository root, create the `work` namespace if needed, then apply the manifest and wait for the Deployment.
 
 ```bash
-kubectl apply -f k8s_yamls/05-service.yaml
+kubectl apply -f manifests/services/service.yaml
 kubectl -n work rollout status deployment/my-nginx --timeout=120s
 kubectl -n work get endpointslices -l kubernetes.io/service-name=my-nginx
 ```

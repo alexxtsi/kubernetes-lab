@@ -20,7 +20,7 @@ The `podManagementPolicy` field controls Pod creation and deletion ordering whil
 [Deployment and scaling guarantees](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#deployment-and-scaling-guarantees)
 
 ```bash
-kubectl apply -f ./k8s_yamls/06-statefulset.yaml
+kubectl apply -f ./manifests/statefulsets/statefulset.yaml
 kubectl get all -n work
 kubectl -n work run curl --rm -it --image=alpine/curl:8.14.1 -- /bin/sh
 ```
