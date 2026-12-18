@@ -10,7 +10,7 @@ flowchart LR
 
 ## Service Types
 
-The [lab manifest](service.yaml) uses `ClusterIP` for access from inside the cluster. Kubernetes also supports `NodePort` and `LoadBalancer` Services. [Service types](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)
+The [manifest](service.yaml) uses `ClusterIP` for access from inside the cluster. Kubernetes also supports `NodePort` and `LoadBalancer` Services. [Service types](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types)
 
 ## Selectors and Endpoints
 

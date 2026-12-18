@@ -1,6 +1,6 @@
-# Kubernetes Practice Labs
+# Kubernetes Technical Reference
 
-Each topic lives under `manifests/`, with its guide beside the YAML examples. Follow the topics below as a suggested learning order.
+Kubernetes concepts, configuration examples, operational considerations, and troubleshooting procedures. Each topic lives under `manifests/`, with its documentation beside the reference YAML files.
 
 | Topic | Files |
 | --- | --- |
@@ -12,7 +12,11 @@ Each topic lives under `manifests/`, with its guide beside the YAML examples. Fo
 | StatefulSets | [StatefulSet guide](manifests/statefulsets/README.md), [ordered manifest](manifests/statefulsets/statefulset.yaml), and [parallel manifest](manifests/statefulsets/statefulset-parallel.yaml) |
 | DaemonSets | [DaemonSet guide](manifests/daemonsets/README.md), [manifest](manifests/daemonsets/daemonset.yaml), and [node selector example](manifests/daemonsets/daemonset-node-selector.yaml) |
 | Jobs and CronJobs | [Job guide](manifests/jobs/README.md), [basic Job](manifests/jobs/job.yaml), [failure example](manifests/jobs/job-fail.yaml), and [CronJob](manifests/jobs/cronjob.yaml) |
+| Affinity | [Affinity documentation](manifests/affinity/README.md) |
+| ConfigMaps | [ConfigMap reference](manifests/configmaps/README.md) and configuration manifests |
+| Secrets | [Secret reference](manifests/secrets/README.md), fictional credential manifests, and TLS/registry templates |
+| Volumes | [Volume mechanisms and mount configuration](manifests/volumes/README.md) |
 
-Use a practice cluster with `kubectl` configured. Run all lab commands from the repository root. Start with [the Pod lab](manifests/pods/README.md). Apply individual manifests because several examples reuse the same object name.
+Run commands from the repository root with `kubectl` configured for the intended context. Review resource dependencies before applying individual manifests; several examples reuse the same object name.
 
 The Deployment revision exercise has two constraints worth knowing before running it. Its `version` label value contains a colon, which Kubernetes rejects. It also changes the existing Deployment’s selector, which is immutable. A rollout would keep the selector stable and update the container image in the Pod template. [Deployment selector rules](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#label-selector-updates)
