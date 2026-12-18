@@ -22,6 +22,7 @@ spec:
         - key: "node-role.kubernetes.io/control-plane"
           operator: "Exists"
           effect: "NoSchedule"
+      # Schedule the DaemonSet pod only on nodes labeled with special=ds-only.
       nodeSelector:
         special: ds-only
       containers:

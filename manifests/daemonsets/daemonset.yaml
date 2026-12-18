@@ -19,8 +19,11 @@ spec:
         app.kubernetes.io/version: *version
     spec:
       tolerations:
+        # Allow this DaemonSet pod to run on control-plane nodes that have this taint.
         - key: "node-role.kubernetes.io/control-plane"
+          # Exists means no value is required on the node taint or pod toleration.
           operator: "Exists"
+          # NoSchedule prevents scheduling unless the pod tolerates this taint.
           effect: "NoSchedule"
       containers:
         - name: whoami
