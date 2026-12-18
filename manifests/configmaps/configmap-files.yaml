@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-files
+  namespace: work
+data:
+  app.conf: |
+    port=8080
+    log_level=debug
+    environment=development
+  logging.conf: |
+    level=INFO
+    format=json
