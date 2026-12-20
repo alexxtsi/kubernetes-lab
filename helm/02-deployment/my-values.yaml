@@ -23,11 +23,11 @@ application:
       cpu: "0.1"
       memory: "200Mi"
   # imagePullSecrets:
-  #   - name: MySecr`et
+  #   - name: registry-creds
 
   # podAnnotations:
   #   prometheus.io/scrape: "true"
   #   prometheus.io/path: "/metrics"
   #   prometheus.io/port: "80"
-  
-fullnameOverride: "Alexs-app"
+
+fullnameOverride: "alexs-app"

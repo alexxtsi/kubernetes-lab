@@ -31,7 +31,7 @@ I’m turning the five [OpenResty manifests](base-application/) into a Helm 4 ch
 | --- | --- |
 | [01 · Chart Creation, Helpers and Metadata](01-chart-basics/README.md) | Generate Deployment and Service names, reuse labels, and toggle annotations. |
 | [02 · Deployment Templates and Values](02-deployment/README.md) | Configure replicas, the container image, probes, and resources. |
-| 03 · Service and Ingress | Match selectors to Pod labels, route traffic to the Service, and update `NOTES.txt`. |
+| [03 · Service and Ingress](03-networking/README.md) | Match selectors to Pod labels, route traffic to the Service, and update `NOTES.txt`. |
 | 04 · ConfigMaps | Template the [server configuration](base-application/configmap-conf.yaml) and [HTML pages](base-application/configmap-html.yaml). |
 | 05 · Packaging | Test the defaults, package the chart, and publish it. |
 

@@ -1,194 +1,130 @@
 # 02 · Deployment Templates and Values
 
-[Helm introduction](../README.md) · [Previous step · Chart basics](../01-chart-basics/README.md)
+[Helm introduction](../README.md) · [01 · Chart basics](../01-chart-basics/README.md) · [03 · Service and Ingress](../03-networking/README.md)
 
-In step 01, Helm generated the resource names and labels. The [Deployment](../01-chart-basics/openresty-alex/templates/deployment.yaml) still runs two replicas of `openresty/openresty:centos-rpm`, even though [values.yaml](../01-chart-basics/openresty-alex/values.yaml) says one replica of NGINX.
+In step 01 the Deployment always started two Pods. Now I can change the replica count, image, probes, and resource settings without editing the [Deployment template](openresty-alex/templates/deployment.yaml).
 
-In this step, make the Deployment read its settings from `values.yaml`. The first check is simple. Rendering with `--set replicaCount=3` should produce three replicas, while the default stays at two.
-
-## 1. Start from step 01
-
-Run this once in Bash when you’re ready to start. The copy keeps step 01 intact. If the destination already exists, the copy command skips it.
+## Render the chart
 
 ```bash
 cd ~/projects/k8s/helm/02-deployment
-test -e openresty-alex || cp -R ../01-chart-basics/openresty-alex .
-helm lint ./openresty-alex
-helm template app ./openresty-alex --set replicaCount=3 --show-only templates/deployment.yaml
+helm lint ./openresty-alex --strict
+helm template app ./openresty-alex --show-only templates/deployment.yaml
+helm template app ./openresty-alex --set application.replicaCount=3 --show-only templates/deployment.yaml
 ```
 
-Before editing, find `replicas: 2` in the output. The override has no effect yet. Keep your shell in `02-deployment/` and edit only the copy under `openresty-alex/`.
+Look for `replicas: 2` in the first render and `replicas: 3` in the second. The template reads `.Values.application.replicaCount`, so a top-level `--set replicaCount=3` has no effect.
 
-## 2. Set the OpenResty defaults
+## Where the values live
 
-Open `openresty-alex/values.yaml`. Replace the corresponding top-level entries with the values below and add `revisionHistoryLimit`. Keep the other chart settings, including `application.reloader`, `service`, `ingress`, and `httpRoute`. Avoid duplicate keys.
+| File | Purpose |
+| --- | --- |
+| [openresty-alex/values.yaml](openresty-alex/values.yaml) | Defaults shipped with the chart |
+| [my-values.yaml](my-values.yaml) | Local overrides, kept outside the packaged chart |
+| [app.yaml](app.yaml) | Rendered example for release `app` with the local overrides |
+
+The chart groups Deployment settings under `application`. The naming helpers still read `nameOverride` and `fullnameOverride` at the top level. The Service and Ingress have their own top-level sections.
 
 ```yaml
-replicaCount: 2
-revisionHistoryLimit: 3
-
-image:
-  repository: openresty/openresty
-  tag: "centos-rpm"
-  pullPolicy: IfNotPresent
-
-podAnnotations: {}
-imagePullSecrets: []
-
-readinessProbe:
-  httpGet:
-    path: /index.html
-    port: http
-  initialDelaySeconds: 5
-  periodSeconds: 15
-
-livenessProbe:
-  httpGet:
-    path: /index.html
-    port: http
-  initialDelaySeconds: 5
-  periodSeconds: 15
-  timeoutSeconds: 5
-
-resources:
-  requests:
-    cpu: "100m"
-    memory: "200Mi"
-  limits:
-    cpu: "200m"
-    memory: "400Mi"
+application:
+  reloader: false
+  replicaCount: 2
+  revisionHistoryLimit: 3
+  podAnnotations: {}
+  imagePullSecrets: []
+  image:
+    repository: openresty/openresty
+    pullPolicy: IfNotPresent
+    tag: ""
+  probes:
+    livenessProbe:
+      httpGet:
+        path: /
+        port: http
+    readinessProbe:
+      httpGet:
+        path: /
+        port: http
+  resources: {}
 ```
 
-These defaults preserve the settings in the [base Deployment](../base-application/deployment.yaml). CPU quantities of `100m` and `200m` mean 0.1 and 0.2 CPU. The image tag comes from `image.tag` because the chart’s generated `appVersion` still describes the starter image.
+## Match the Deployment to its Pods
 
-## 3. Connect replicas and Pod labels
-
-In `templates/deployment.yaml`, keep the existing Deployment metadata and Reloader condition. Replace the section from the top-level `spec:` through the Pod labels with this block. Stop before the existing Pod `spec:`.
+The Deployment selector and Pod labels use the same [selectorLabels helper](openresty-alex/templates/_helpers.tpl). For release `app`, both contain `app.kubernetes.io/name: openresty-alex` and `app.kubernetes.io/instance: app`.
 
 ```gotemplate
 spec:
-  replicas: {{ .Values.replicaCount }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  replicas: {{ .Values.application.replicaCount }}
+  revisionHistoryLimit: {{ .Values.application.revisionHistoryLimit }}
   selector:
     matchLabels:
       {{- include "openresty-alex.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "openresty-alex.selectorLabels" . | nindent 8 }}
-      {{- with .Values.podAnnotations }}
+      {{- with .Values.application.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      labels:
+        {{- include "openresty-alex.selectorLabels" . | nindent 8 }}
 ```
 
-`replicaCount` controls how many Pods run. `revisionHistoryLimit` controls how many old ReplicaSets Kubernetes retains for this Deployment. Helm tracks its own release history separately.
+`revisionHistoryLimit` controls how many old ReplicaSets the Deployment keeps. Helm tracks release revisions separately. If you installed step 01 on RKE2, use a fresh namespace for this version because the Deployment selector is immutable.
 
-The [selectorLabels helper](../01-chart-basics/openresty-alex/templates/_helpers.tpl) identifies the application and release. For release `app`, both the Deployment selector and Pod labels should contain these entries.
+## Configure the container
 
-```yaml
-app.kubernetes.io/name: openresty-alex
-app.kubernetes.io/instance: app
-```
-
-### Keep the Service connected
-
-The [step 01 Service](../01-chart-basics/openresty-alex/templates/service.yaml) selects `k8s-app: openresty`. Once that label disappears, the Service loses its Pods. In the copied `templates/service.yaml`, replace only the selector under `spec`.
+The image tag falls back to `centos-rpm` when `application.image.tag` is empty. The container listens on port 80, named `http`. Both probes use that name.
 
 ```gotemplate
-  selector:
-    {{- include "openresty-alex.selectorLabels" . | nindent 4 }}
+          image: "{{ .Values.application.image.repository }}:{{ .Values.application.image.tag | default "centos-rpm" }}"
+          imagePullPolicy: {{ .Values.application.image.pullPolicy }}
 ```
 
-> **RKE2 deployment note**  
-> Changing an existing Deployment’s selector in place will fail because the selector is immutable. Use a fresh namespace such as `openresty-02` for a later cluster test. All checks in this chapter run locally.
-
-## 4. Configure the container
-
-In `templates/deployment.yaml`, replace the Pod `spec:` through the end of the existing `resources` block. Keep `volumeMounts` immediately after this snippet at the same indentation as `ports`. Keep the existing `volumes` block and both ConfigMap name helpers.
+The template handles probes and resources differently.
 
 ```gotemplate
-    spec:
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      containers:
-        - name: openresty
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          ports:
-            - containerPort: 80
-              name: http
-          {{- with .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml . | nindent 12 }}
+          {{- with .Values.application.probes }}
+          {{- toYaml . | nindent 10 }}
           {{- end }}
-          {{- with .Values.livenessProbe }}
-          livenessProbe:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
-          {{- with .Values.resources }}
+          {{- with .Values.application.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
 ```
 
-### How the template works
+- `with` skips an empty map or list. Inside the block, `.` refers to the selected value.
+- `toYaml` converts that value to YAML. `nindent` starts a new line and indents each line.
+- The two probe keys belong directly under the container. There is no `probes:` wrapper in the rendered manifest. Keep `path` and `port` inside each `httpGet` block.
+- Resource requests and limits belong under `resources:`, so their contents sit two spaces deeper. The default empty map omits the entire block.
 
-| Expression | Effect |
-| --- | --- |
-| `with .Values.imagePullSecrets` | Skips the block when the list is empty. Inside the block, `.` refers to that list. |
-| `toYaml .` | Converts the current list or map into YAML. |
-| `nindent 12` | Starts a new line and indents the YAML under a container field. |
-| `$.Release.Name` | Accesses the release name from the root context, even inside a `with` block. |
-
-Both probes request `/index.html` on the named port `http`. Readiness determines whether the Pod receives Service traffic. Repeated liveness failures cause Kubernetes to restart the container.
-
-## 5. Try a values file
-
-Create `my-values.yaml` beside the chart directory. This example adds a Pod annotation, changes the readiness delay, and raises the memory limit.
-
-```yaml
-replicaCount: 3
-podAnnotations:
-  example.com/environment: "lab"
-readinessProbe:
-  initialDelaySeconds: 10
-resources:
-  limits:
-    memory: "512Mi"
-```
+## Compare defaults and overrides
 
 ```bash
-helm lint ./openresty-alex --strict
-helm template app ./openresty-alex --show-only templates/deployment.yaml > defaults.yaml
-helm template app ./openresty-alex -f my-values.yaml --show-only templates/deployment.yaml > lab.yaml
-diff -u defaults.yaml lab.yaml
+helm lint ./openresty-alex --strict -f my-values.yaml
+helm template app ./openresty-alex -f my-values.yaml | diff -u app.yaml -
 ```
 
-The diff should show four changes. A `diff` exit code of 1 means the files differ, which is expected here.
+An empty diff means the render matches the saved example.
 
-| Field | Default | Lab |
+| Setting | Default | With `my-values.yaml` |
 | --- | --- | --- |
-| Replicas | 2 | 3 |
-| Pod annotation `example.com/environment` | Absent | `lab` |
-| Readiness delay | 5 seconds | 10 seconds |
-| Memory limit | `400Mi` | `512Mi` |
+| Deployment name | `app-openresty-alex` | `alexs-app` |
+| Probe path | `/` | `/index.html` |
+| Initial delay / period | Kubernetes defaults | 5 seconds / 15 seconds |
+| CPU request / limit | Omitted | `0.1` / `0.2` |
+| Memory request / limit | Omitted | `200Mi` / `400Mi` |
+| Reloader annotations | Omitted | Included |
 
-Helm merges nested maps. The readiness path remains `/index.html` and the CPU limit stays at `200m` because the overrides leave those fields alone.
+The override enables Reloader annotations. The explicit ConfigMap name is still `openresty`, while the mounted ConfigMaps are `alexs-app-html` and `alexs-app-conf`. Check that annotation before relying on named reloads.
 
-## 6. Check the rendered resources
+Try a Pod annotation and a registry Secret reference without saving either in the chart.
 
 ```bash
-helm template app ./openresty-alex --set replicaCount=3 --show-only templates/deployment.yaml
-helm template app ./openresty-alex --show-only templates/service.yaml
-helm template app ./openresty-alex --set 'imagePullSecrets[0].name=registry-creds' --show-only templates/deployment.yaml
+helm template app ./openresty-alex --show-only templates/deployment.yaml \
+  --set-string application.podAnnotations.environment=lab \
+  --set 'application.imagePullSecrets[0].name=registry-creds'
 ```
 
-- [ ] The first command now renders `replicas: 3`.
-- [ ] The Deployment selector, Pod labels, and Service selector agree on both application and release.
-- [ ] The Pod still mounts `app-openresty-alex-html` and `app-openresty-alex-conf`.
-- [ ] Only the last command adds `imagePullSecrets`. It references an existing Secret by name. Rendering creates no credentials.
+Look for `environment: lab` under Pod metadata and `imagePullSecrets` under the Pod spec. The Secret would need to exist in the target namespace for a private image pull.
 
-**Next step** — Connect the Ingress backend to `app-openresty-alex-srv`, configure the Service port, and update the access instructions in `NOTES.txt`.
+**Next step** — The [Service](openresty-alex/templates/service.yaml) still selects `k8s-app: openresty`, and the Ingress points to a fixed backend. [Step 03](../03-networking/README.md) connects both to the new Deployment.

@@ -7,7 +7,7 @@ application:
   image:
     repository: openresty/openresty
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion.
+    # An empty tag uses the Deployment template default of centos-rpm.
     tag: ""
   # Probes will not appear in the manifest; only their liveness and readiness content is used.
   probes:
@@ -16,7 +16,7 @@ application:
         path: /
         port: http
     readinessProbe:
-        httpGet:
+      httpGet:
         path: /
         port: http
   resources: {}
@@ -134,17 +134,6 @@ httpRoute:
   #     headers:
   #     - name: version
   #       value: v2
-
-
-# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
-livenessProbe:
-  httpGet:
-    path: /
-    port: http
-readinessProbe:
-  httpGet:
-    path: /
-    port: http
 
 # This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
