@@ -22,7 +22,7 @@ Check `docker context show` before modifying daemon resources. Replace `IMAGE` w
 
 For exact content, pull `REGISTRY/REPOSITORY@sha256:DIGEST` using a verified full digest. A platform manifest and a multi-platform index have different digests. See [OCI anatomy](README.md) for interpretation and the explicit Buildx OCI exporter.
 
-`docker container export` exports a container filesystem, not a distributable image with its original config and history; mounted volume contents are excluded. Use image save/load when transferring local images. Use [registry push/pull](../registries/README.md) for normal distribution.
+`docker container export` exports a container filesystem, not a distributable image with its original config and history; mounted volume contents are excluded. Use image save/load when transferring local images. Use [registry push/pull](../registries.md) for normal distribution.
 
 ## Cleanup
 
@@ -32,7 +32,7 @@ For exact content, pull `REGISTRY/REPOSITORY@sha256:DIGEST` using a verified ful
 | `docker image prune` | **Removes eligible dangling images** after confirmation |
 | `docker builder prune` | **Deletes unused build cache** after confirmation; later builds may be slower |
 
-List resources first and avoid broad forced cleanup on shared hosts. Image cleanup does not replace deliberate [volume management](../storage/README.md).
+List resources first and avoid broad forced cleanup on shared hosts. Image cleanup does not replace deliberate [volume management](../storage.md).
 
 ## References
 

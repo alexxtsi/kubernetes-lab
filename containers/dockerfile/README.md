@@ -1,6 +1,6 @@
 # Dockerfile
 
-[Containers](../README.md) · [Layers and optimization](../images/layers.md)
+[Containers](../README.md) · [Layers and optimization](../images/layers.md) · [Best practices](../best-practices.md#dockerfile-and-build-context)
 
 ## Examples
 
@@ -79,7 +79,7 @@ For layer size and cache improvements, use [same-RUN cleanup](../images/layers.m
 
 ## Secrets
 
-Do not pass build credentials through `ARG`, `ENV`, or `COPY`; they can leak through metadata, history, layers, or outputs. Use BuildKit secret mounts and ensure the build command does not copy secrets into artifacts or logs. Runtime secrets belong in a secret manager or restricted mounts. See [Container security](../security/README.md).
+Do not pass build credentials through `ARG`, `ENV`, or `COPY`; they can leak through metadata, history, layers, or outputs. Use BuildKit secret mounts and ensure the build command does not copy secrets into artifacts or logs. Runtime secrets belong in a secret manager or restricted mounts. See [Container security](../security.md).
 
 ## References
 

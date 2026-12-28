@@ -1,6 +1,6 @@
 # Image Layers and Optimization
 
-[Images](README.md) · [Dockerfile examples](../dockerfile/README.md)
+[Images](README.md) · [Dockerfile examples](../dockerfile/README.md) · [Best practices](../best-practices.md#layers-and-cache)
 
 ## What Creates a Layer?
 
@@ -170,7 +170,7 @@ Optimize retained files and dependencies, not just layer count. Combining unrela
 | Copy-on-write | Changing a lower-layer file can copy the entire file into the container's writable layer |
 | OverlayFS | Combines lower layers with an upper writable directory; Docker may use overlay2 or a containerd snapshotter |
 
-Recompression can change a layer digest while preserving its diff ID. Check `docker info` for the storage backend. Container removal destroys its writable layer; keep persistent data in [storage mounts](../storage/README.md).
+Recompression can change a layer digest while preserving its diff ID. Check `docker info` for the storage backend. Container removal destroys its writable layer; keep persistent data in [storage mounts](../storage.md).
 
 For the [OCI archive example](README.md#inspect-an-oci-layout), inspect media types before listing layer files:
 

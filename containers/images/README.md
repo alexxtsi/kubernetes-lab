@@ -149,13 +149,13 @@ Docker uses the registry's HTTPS API to resolve references and fetch content. A 
 | `GET /v2/library/nginx/manifests/<tag-or-digest>` | Manifest or index selected through supported media types |
 | `GET /v2/library/nginx/blobs/<digest>` | Config or layer bytes; downloads may redirect |
 
-`Content-Type` identifies the response format. `Docker-Content-Digest`, when supplied, identifies the returned representation. Prefer Docker CLI authentication and inspection for routine work; see [Registries](../registries/README.md) for login, push, and pull.
+`Content-Type` identifies the response format. `Docker-Content-Digest`, when supplied, identifies the returned representation. Prefer Docker CLI authentication and inspection for routine work; see [Registries](../registries.md) for login, push, and pull.
 
 ## Related Topics
 
 - [Dockerfile](../dockerfile/README.md)
-- [Persistent storage](../storage/README.md)
-- [Runtime architecture](../architecture/README.md)
+- [Persistent storage](../storage.md)
+- [Runtime architecture](../README.md#architecture)
 
 ## References
 
