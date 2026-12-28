@@ -1,0 +1,9 @@
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ include "openresty-alex.fullname" . }}-html
+  labels: 
+      {{- include "openresty-alex.labels" . | nindent 4 }}
+data:
+  {{- toYaml .Values.config.html | nindent 2 }}

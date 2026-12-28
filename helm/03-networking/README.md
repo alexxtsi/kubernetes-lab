@@ -164,4 +164,4 @@ helm template app ./openresty-alex -f my-values.yaml > app.yaml
 
 If the Service has no endpoints after installation, compare its selector with the labels on ready Pods first. If port-forwarding works but the hostname fails, check the Ingress class, backend, and DNS.
 
-**Next step** — Make the OpenResty server configuration and HTML in the existing ConfigMaps configurable through values.
+**Next step** — [04 · ConfigMaps](../04-configmaps/README.md): configure the OpenResty server and HTML through values.

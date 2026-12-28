@@ -1,0 +1,10 @@
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ include "openresty-alex.fullname" . }}-conf
+  labels: 
+      {{- include "openresty-alex.labels" . | nindent 4 }}
+data:
+  default.conf: |
+    {{- .Values.config.server | nindent 4 }}
