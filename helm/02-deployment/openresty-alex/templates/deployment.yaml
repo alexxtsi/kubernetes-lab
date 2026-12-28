@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openresty-alex.fullname" . }}
+  labels:
+    {{- include "openresty-alex.labels" . | nindent 4 }}
+  {{- if .Values.application.reloader}}
+  annotations:
+    reloader.stakater.com/auto: "true"
+    configmap.reloader.stakater.com/reload: "openresty"
+  {{end}}
+spec:
+  replicas: {{.Values.application.replicaCount}}
+  revisionHistoryLimit: {{ .Values.application.revisionHistoryLimit}}
+  selector:
+    matchLabels:
+      {{- include "openresty-alex.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.application.podAnnotations }}
+      annotations:
+      {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "openresty-alex.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.application.imagePullSecrets }}
+      imagePullSecrets: 
+        {{- toYaml . | nindent 8 }}
+      {{- end }}          
+      containers:
+        - name: {{ include "openresty-alex.fullname" . }}
+          image: "{{ .Values.application.image.repository }}:{{ .Values.application.image.tag | default "centos-rpm" }}"
+          imagePullPolicy: {{.Values.application.image.pullPolicy}}
+          ports:
+            - containerPort: 80
+              name: http
+          {{- with .Values.application.probes }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
+          {{- with .Values.application.resources}}
+          resources:
+            {{- toYaml . | nindent 12}}
+          {{- end}}
+          volumeMounts:
+            - name: html
+              mountPath: /usr/local/openresty/nginx/html/
+            - name: config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: html
+          configMap:
+            name: {{ include "openresty-alex.fullname" . }}-html
+        - name: config
+          configMap:
+            name: {{ include "openresty-alex.fullname" . }}-conf

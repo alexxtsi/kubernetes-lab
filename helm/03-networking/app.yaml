@@ -1,0 +1,192 @@
+---
+# Source: openresty-alex/templates/configmap-conf.yaml
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: alexs-app-conf
+  labels:
+    helm.sh/chart: openresty-alex-0.1.0
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  default.conf: |
+    server {
+        listen       80;
+        server_name  localhost;
+
+        location / {
+            root   /usr/local/openresty/nginx/html;
+            index  index.html index.htm;
+        }
+
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   /usr/local/openresty/nginx/html;
+        }
+    }
+
+---
+# Source: openresty-alex/templates/configmap-html.yaml
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: alexs-app-html
+  labels:
+    helm.sh/chart: openresty-alex-0.1.0
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  index.html: |
+    <html>
+    <head>
+        <title>Test page</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+      <h1>Test page</h1>
+
+    </body>
+    </html>
+  50x.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+    <meta content="utf-8" http-equiv="encoding">
+    <title>Error</title>
+    <style>
+        body {
+            width: 35em;
+            margin: 0 auto;
+            font-family: Tahoma, Verdana, Arial, sans-serif;
+        }
+    </style>
+    </head>
+    <body>
+    <h1>An error occurred.</h1>
+    <p>Sorry, the page you are looking for is currently unavailable.<br/>
+    Please try again later.</p>
+    </body>
+    </html>
+---
+# Source: openresty-alex/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: alexs-app-svc
+  labels:
+    helm.sh/chart: openresty-alex-0.1.0
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 80
+      name: proxy
+  selector:
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+
+---
+# Source: openresty-alex/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alexs-app
+  labels:
+    helm.sh/chart: openresty-alex-0.1.0
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    reloader.stakater.com/auto: "true"
+    configmap.reloader.stakater.com/reload: "openresty"
+  
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openresty-alex
+      app.kubernetes.io/instance: app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: openresty-alex
+        app.kubernetes.io/instance: app
+    spec:          
+      containers:
+        - name: alexs-app
+          image: "openresty/openresty:centos-rpm"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /index.html
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            limits:
+              cpu: "0.2"
+              memory: 400Mi
+            requests:
+              cpu: "0.1"
+              memory: 200Mi
+          volumeMounts:
+            - name: html
+              mountPath: /usr/local/openresty/nginx/html/
+            - name: config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: html
+          configMap:
+            name: alexs-app-html
+        - name: config
+          configMap:
+            name: alexs-app-conf
+
+---
+# Source: openresty-alex/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: alexs-app
+  labels:
+    helm.sh/chart: openresty-alex-0.1.0
+    app.kubernetes.io/name: openresty-alex
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    cert-manager.io/cluster-issuer: monitoring-issuer
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: "chart-example.local"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: alexs-app-svc
+                port:
+                  number: 8080

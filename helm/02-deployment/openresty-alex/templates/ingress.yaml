@@ -1,0 +1,19 @@
+---
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: application
+  annotations:
+    cert-manager.io/cluster-issuer: monitoring-issuer
+spec:
+  rules:
+    - host: "application.alex.local"
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: openresty
+                port:
+                  number: 80
