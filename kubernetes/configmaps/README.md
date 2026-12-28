@@ -371,8 +371,8 @@ kubectl get namespace work
 # Only when the namespace is absent:
 kubectl create namespace work
 
-kubectl apply -f manifests/configmaps/configmap.yaml -f manifests/configmaps/configmap-files.yaml
-kubectl apply -f manifests/configmaps/pod-env.yaml -f manifests/configmaps/pod-envfrom.yaml -f manifests/configmaps/pod-env-keyref.yaml -f manifests/configmaps/pod-configmap-volume.yaml -f manifests/configmaps/pod-configmap-subpath.yaml
+kubectl apply -f kubernetes/configmaps/configmap.yaml -f kubernetes/configmaps/configmap-files.yaml
+kubectl apply -f kubernetes/configmaps/pod-env.yaml -f kubernetes/configmaps/pod-envfrom.yaml -f kubernetes/configmaps/pod-env-keyref.yaml -f kubernetes/configmaps/pod-configmap-volume.yaml -f kubernetes/configmaps/pod-configmap-subpath.yaml
 kubectl -n work wait --for=condition=Ready pod -l app.kubernetes.io/name=configmap-reference --timeout=120s
 ```
 
@@ -402,9 +402,9 @@ for a predictable refresh. These standalone Pods have no controller to
 replace them automatically. For example:
 
 ```bash
-kubectl apply -f manifests/configmaps/configmap.yaml
+kubectl apply -f kubernetes/configmaps/configmap.yaml
 kubectl -n work delete pod configmap-envfrom
-kubectl apply -f manifests/configmaps/pod-envfrom.yaml
+kubectl apply -f kubernetes/configmaps/pod-envfrom.yaml
 kubectl -n work wait --for=condition=Ready pod/configmap-envfrom --timeout=120s
 kubectl -n work exec configmap-envfrom -- printenv APP_ENV LOG_LEVEL APP_PORT
 ```
@@ -415,8 +415,8 @@ also generally require replacement because these Pod fields are immutable.
 ### Remove reference resources
 
 ```bash
-kubectl delete -f manifests/configmaps/pod-env.yaml -f manifests/configmaps/pod-envfrom.yaml -f manifests/configmaps/pod-env-keyref.yaml -f manifests/configmaps/pod-configmap-volume.yaml -f manifests/configmaps/pod-configmap-subpath.yaml
-kubectl delete -f manifests/configmaps/configmap.yaml -f manifests/configmaps/configmap-files.yaml
+kubectl delete -f kubernetes/configmaps/pod-env.yaml -f kubernetes/configmaps/pod-envfrom.yaml -f kubernetes/configmaps/pod-env-keyref.yaml -f kubernetes/configmaps/pod-configmap-volume.yaml -f kubernetes/configmaps/pod-configmap-subpath.yaml
+kubectl delete -f kubernetes/configmaps/configmap.yaml -f kubernetes/configmaps/configmap-files.yaml
 ```
 
 Remove the ConfigMaps only when no other workloads depend on them.

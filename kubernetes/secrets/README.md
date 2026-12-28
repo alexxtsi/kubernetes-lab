@@ -87,8 +87,8 @@ arguments because they may appear in shell history.
 
 ```bash
 kubectl -n work create secret generic app-credentials \
-  --from-file=username=manifests/secrets/.local/username.txt \
-  --from-file=password=manifests/secrets/.local/password.txt
+  --from-file=username=kubernetes/secrets/.local/username.txt \
+  --from-file=password=kubernetes/secrets/.local/password.txt
 ```
 
 These commands require locally prepared input files; they are not included
@@ -104,7 +104,7 @@ whether a trailing newline should be included.
 
 ```bash
 kubectl -n work create secret generic app-secret \
-  --from-env-file=manifests/secrets/.local/credentials.env
+  --from-env-file=kubernetes/secrets/.local/credentials.env
 ```
 
 Example file format:
@@ -275,8 +275,8 @@ Run from the repository root with namespace `work` already present:
 
 ```bash
 umask 077
-mkdir -p manifests/secrets/.local
-tls_dir=$(mktemp -d manifests/secrets/.local/tls.XXXXXX)
+mkdir -p kubernetes/secrets/.local
+tls_dir=$(mktemp -d kubernetes/secrets/.local/tls.XXXXXX)
 openssl req -x509 -nodes \
   -newkey rsa:2048 \
   -keyout "$tls_dir/tls.key" \
@@ -342,7 +342,7 @@ Place the dedicated file in the ignored `.local/` directory with mode `0600`:
 
 ```bash
 kubectl -n work create secret generic registry-secret \
-  --from-file=.dockerconfigjson=manifests/secrets/.local/dockerconfig.json \
+  --from-file=.dockerconfigjson=kubernetes/secrets/.local/dockerconfig.json \
   --type=kubernetes.io/dockerconfigjson
 ```
 
@@ -763,8 +763,8 @@ Apply the fictional Secrets first, then their consumers. Do not apply this
 directory recursively or use a wildcard that includes placeholder templates.
 
 ```bash
-kubectl apply -f manifests/secrets/01-secret-data.yaml -f manifests/secrets/02-secret-stringdata.yaml -f manifests/secrets/03-secret-mixed.yaml -f manifests/secrets/secret-files.yaml
-kubectl apply -f manifests/secrets/pod-secret-env.yaml -f manifests/secrets/pod-secret-envfrom.yaml -f manifests/secrets/pod-secret-volume.yaml
+kubectl apply -f kubernetes/secrets/01-secret-data.yaml -f kubernetes/secrets/02-secret-stringdata.yaml -f kubernetes/secrets/03-secret-mixed.yaml -f kubernetes/secrets/secret-files.yaml
+kubectl apply -f kubernetes/secrets/pod-secret-env.yaml -f kubernetes/secrets/pod-secret-envfrom.yaml -f kubernetes/secrets/pod-secret-volume.yaml
 kubectl -n work wait --for=condition=Ready pod -l app.kubernetes.io/name=secret-reference --timeout=120s
 ```
 
@@ -772,7 +772,7 @@ TLS and registry setup are separate procedures described above. Only after
 preparing an actual registry Secret and replacing the image in a local copy:
 
 ```bash
-kubectl apply -f manifests/secrets/.local/pod-imagepullsecret.yaml
+kubectl apply -f kubernetes/secrets/.local/pod-imagepullsecret.yaml
 ```
 
 ### Verification without displaying credentials
@@ -806,8 +806,8 @@ must reopen or reload them. See [Runtime behavior](#9-runtime-behavior-and-updat
 Remove consumers before deleting their shared Secrets:
 
 ```bash
-kubectl delete -f manifests/secrets/pod-secret-env.yaml -f manifests/secrets/pod-secret-envfrom.yaml -f manifests/secrets/pod-secret-volume.yaml
-kubectl delete -f manifests/secrets/01-secret-data.yaml -f manifests/secrets/02-secret-stringdata.yaml -f manifests/secrets/03-secret-mixed.yaml -f manifests/secrets/secret-files.yaml
+kubectl delete -f kubernetes/secrets/pod-secret-env.yaml -f kubernetes/secrets/pod-secret-envfrom.yaml -f kubernetes/secrets/pod-secret-volume.yaml
+kubectl delete -f kubernetes/secrets/01-secret-data.yaml -f kubernetes/secrets/02-secret-stringdata.yaml -f kubernetes/secrets/03-secret-mixed.yaml -f kubernetes/secrets/secret-files.yaml
 ```
 
 Only if the optional TLS and registry resources were created for this reference

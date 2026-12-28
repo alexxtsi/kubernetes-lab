@@ -36,7 +36,7 @@ Both fields default to `25%` when omitted. Kubernetes rounds `maxSurge` up and `
 Run these commands from the repository root with the `work` namespace already created.
 
 ```bash
-kubectl apply -f manifests/deployments/deployment.yaml
+kubectl apply -f kubernetes/deployments/deployment.yaml
 kubectl -n work rollout status deployment/first-deployment
 kubectl -n work get deploy,rs,pods
 kubectl -n work scale deployment/first-deployment --replicas=5

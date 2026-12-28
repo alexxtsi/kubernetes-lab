@@ -76,7 +76,7 @@ From the repository root, inspect node taints, deploy the DaemonSet, and compare
 
 ```bash
 kubectl get nodes -o custom-columns=NAME:.metadata.name,TAINTS:.spec.taints
-kubectl -n work apply -f manifests/daemonsets/daemonset.yaml
+kubectl -n work apply -f kubernetes/daemonsets/daemonset.yaml
 kubectl -n work rollout status daemonset/test-ds
 kubectl -n work get daemonset test-ds
 kubectl -n work get pods -l app.kubernetes.io/instance=test-ds -o wide
@@ -84,7 +84,7 @@ kubectl -n work get pods -l app.kubernetes.io/instance=test-ds -o wide
 
 `DESIRED` counts nodes that should run the Pod. `READY` counts those with a ready Pod. To practice with a custom taint, see [[#Add a taint]].
 
-Delete the DaemonSet and its Pods with `kubectl -n work delete -f manifests/daemonsets/daemonset.yaml`.
+Delete the DaemonSet and its Pods with `kubectl -n work delete -f kubernetes/daemonsets/daemonset.yaml`.
 
 ## Node selector
 
@@ -114,7 +114,7 @@ spec:
 Apply it and check where the Pods run.
 
 ```bash
-kubectl -n work apply -f manifests/daemonsets/daemonset-node-selector.yaml
+kubectl -n work apply -f kubernetes/daemonsets/daemonset-node-selector.yaml
 kubectl -n work rollout status daemonset/test-ds-ns
 kubectl -n work get pods -l app.kubernetes.io/instance=test-ds-ns -o wide
 ```

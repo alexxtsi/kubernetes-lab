@@ -21,7 +21,7 @@ Apply [the base Pod](pod.yaml). Create `work` if it does not already exist.
 ```bash
 kubectl config current-context
 kubectl create namespace work
-kubectl apply -f manifests/pods/pod.yaml
+kubectl apply -f kubernetes/pods/pod.yaml
 kubectl -n work wait --for=condition=Ready pod/first-pod --timeout=120s
 kubectl -n work port-forward pod/first-pod 8080:80
 ```
@@ -34,7 +34,7 @@ Apply [the Pod with probes](pod-with-probes.yaml), which also pins the Nginx ima
 
 ```bash
 kubectl -n work delete pod first-pod
-kubectl apply -f manifests/pods/pod-with-probes.yaml
+kubectl apply -f kubernetes/pods/pod-with-probes.yaml
 kubectl -n work get pod first-pod --watch
 kubectl -n work describe pod first-pod
 ```
@@ -45,7 +45,7 @@ Apply [the Pod with an init container](init-container.yaml). Watch for an `Init:
 
 ```bash
 kubectl -n work delete pod first-pod
-kubectl apply -f manifests/pods/init-container.yaml
+kubectl apply -f kubernetes/pods/init-container.yaml
 kubectl -n work get pod first-pod --watch
 kubectl -n work logs first-pod -c init-myservice
 ```
